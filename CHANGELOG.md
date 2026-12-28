@@ -1,5 +1,25 @@
 # Fork changelog (papamobi)
 
+## 2026/12
+
+### Changed
+
+- **No privileged intents**: the bot no longer requests Server Members, Presence or Message Content, so it needs no Discord intent review. `limits.ts` role checks work from the member's roles instead of the member cache.
+- **`!` chat commands retired**: all commands are slash commands. Without Message Content the bot can't read ordinary messages, but `@GameStatus <command>` still works as a chat fallback (Discord delivers messages that mention the app).
+- **Help text uses slash syntax everywhere**: `/help` lists `/…` commands (hides commands without a slash version), and every command's help and usage message shows real option names, e.g. `/statusmod set status-id:0 setting:title value:…`. Presence now reads `/status · /help`.
+- **Logging**: the bot no longer runs with `--verbose` (gamedig packet dumps); `--debug` command logs are kept and the `--support` link is passed again.
+- **Dependencies**: `npm audit fix` for `ws` (Discord gateway), `cross-spawn`, `http-cache-semantics` and `semver`. Remaining advisories are in gamedig 4's cheerio chain and need the gamedig 5 migration.
+
+### Added
+
+- **Status notice line**: `STATUS_NOTICE` shows a short notice in small text above every status embed until `STATUS_NOTICE_UNTIL`. Used to announce the move to slash commands.
+
+### Fixed
+
+- **`/statusexport` script**: lines now start with the bot's mention so they run without Message Content; `statusmod` lines use the chat syntax (`statusmod <id> key value`, previously `statusmod set …`, which failed); `dots` are space-separated; `showPlayers`, `buttonLabel` and `buttonContent` are exported.
+- **Chat `statusmod` turns `\n` into line breaks**, the same as the slash version.
+- **`/help` listed itself** because of an operator-precedence bug in its filter.
+
 ## 2026/11
 
 ### Added
@@ -12,6 +32,11 @@
 ### Fixed
 
 - Race rosters sorted fastest first; players without a time are listed last.
+- **Empty map names**: servers that report no map (e.g. Arma 3 between missions) show "unknown map" instead of breaking the description's bold markup.
+- **Q3 colour codes**: `^^` is kept as a literal `^` instead of being stripped as a colour code.
+- **QL roster names** (tr1ckhouse branch): only `^0`–`^7` are stripped, so names like `^VaNeK` keep their visible `^`.
+- **Roster name truncation** (tr1ckhouse branch): the ellipsis is measured at its real width, so cut names no longer wrap; capitals count wider, and instagib names get the right budget.
+- **Race header** (tr1ckhouse branch): players without a time show `-:--.---`, the same width as a real time, so the column and header stay aligned.
 
 ### Changed
 
