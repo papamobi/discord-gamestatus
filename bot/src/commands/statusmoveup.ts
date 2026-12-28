@@ -20,7 +20,7 @@ import { warnLog } from "../debug";
 export const name = "statusmoveup";
 export const check = isAdmin;
 export const help =
-  "Move a status one position up within its channel.\nUsage: `/statusmoveup <id>` (find IDs with `/statusmod list`).";
+  "Move a status one position up within its channel.\nUsage: `/statusmoveup status-id:<id>` (find IDs with `/statusmod list`).";
 
 const KEY_ID = "status-id";
 
@@ -55,7 +55,7 @@ export async function call(context: CommandContext): Promise<void> {
   const index = parseIndex(context);
   if (index === undefined) {
     await context.reply({
-      content: "Usage: `!statusmoveup <id>` (find IDs with `!statusmod`).",
+      content: "Usage: `/statusmoveup status-id:<id>` (find IDs with `/statusmod list`).",
       ephemeral: true,
     });
     return;

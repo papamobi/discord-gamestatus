@@ -26,8 +26,8 @@ export const name = "statusmove";
 export const check = isAdmin;
 export const help = `Move a status message to another channel.
 Use cases:
-  - Reorder statuses in a channel (move to same channel to bump to bottom): \`!statusmove #ch <msg_id> #ch\`
-  - Migrate to a new channel: \`!statusmove #old <msg_id> #new\`
+- Reorder statuses in a channel (move to same channel to bump to bottom): \`/statusmove from_id:#ch message:<msg_id> to_id:#ch\`
+- Migrate to a new channel: \`/statusmove from_id:#old message:<msg_id> to_id:#new\`
 
 Channels can be #mentions or raw IDs. Message ID: right-click → Copy Message ID (Developer Mode required).`;
 export const options: ApplicationCommandOptionData[] = [
@@ -66,7 +66,7 @@ export async function call(context: CommandContext): Promise<void> {
     const args = guildContext.options();
     if (args.length < 3) {
       await guildContext.reply({
-        content: "Usage: !statusmove <from_channel> <message_id> <to_channel>\nChannels can be #mentions or raw IDs. Message ID: right-click message → Copy Message ID (Developer Mode).",
+        content: "Usage: `/statusmove from_id:#channel message:<message_id> to_id:#channel`\nChannels can be #mentions or raw IDs. Message ID: right-click message → Copy Message ID (Developer Mode).",
       });
       return;
     }

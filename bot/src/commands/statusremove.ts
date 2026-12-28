@@ -29,14 +29,14 @@ import { ApplicationCommandOptionData, Snowflake } from "discord.js-light";
 const unknownError = Object.freeze({
   title: "Error",
   description:
-    "You must provide a channel ID and message ID, or reply to a status\ne.g. `!statusremove #channel 788958200251299504`",
+    "You must provide a channel and message ID, or reply to a status\ne.g. `/statusremove channel:#channel message:788958200251299504`\nor reply to the status with `@GameStatus statusremove`",
   color: 0xff0000,
 });
 
 export const name = "statusremove";
 export const check = isAdmin;
 export const help =
-  "Remove a status message by replying to it, or by giving its channel ID and message ID\nRight click status, press reply to message, and use `!statusremove`\n`!statusmod #channel messageID`";
+  "Remove a status message by giving its channel and message ID\n`/statusremove channel:#channel message:<message id>`\nOr reply to the status and send `@GameStatus statusremove`\nMessage ID: right-click the status → Copy Message ID (Developer Mode)";
 export const options: ApplicationCommandOptionData[] = [
   {
     name: "channel",

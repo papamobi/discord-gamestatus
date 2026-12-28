@@ -29,7 +29,7 @@ import {
 export const name = "status";
 export const check = isAdmin;
 export const help =
-  "Create a status message, you must provide game and IP\ne.g. `!status csgo 192.168.0.1`";
+  "Create a status message, you must provide game and IP\ne.g. `/status game:csgo ip:192.168.0.1`";
 export const options: ApplicationCommandOptionData[] = [
   {
     type: "STRING",
@@ -66,9 +66,7 @@ function getParameters(
     if (parts.length < 2) {
       return {
         type: "error",
-        error: `You must provide a game type (view and search the gamelist with \`${
-          context.client().config.prefix
-        }gamelist\`) and IP instead of \`${parts.join(" ")}\``,
+        error: `You must provide a game type (view and search the gamelist with \`/gamelist\`) and IP instead of \`${parts.join(" ")}\``,
       };
     }
     return {
@@ -103,9 +101,7 @@ export async function call(context: CommandContext): Promise<void> {
 
   if (!isValidGame(parameters.game)) {
     await context.reply({
-      content: `\`${parameters.game}\` is not a valid game please check \`${
-        context.client().config.prefix
-      }gamelist\``,
+      content: `\`${parameters.game}\` is not a valid game please check \`/gamelist\``,
       ephemeral: true,
     });
     return;

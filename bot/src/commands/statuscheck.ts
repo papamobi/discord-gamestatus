@@ -23,7 +23,7 @@ import {
 
 export const name = "statuscheck";
 export const help =
-  "Query a game server without saving it. Result is only visible to you.\ne.g. `!statuscheck quakelive 192.168.0.1:27960` or `/statuscheck game:quakelive ip:192.168.0.1:27960`";
+  "Query a game server without saving it. Result is only visible to you.\ne.g. `/statuscheck game:quakelive ip:192.168.0.1:27960`";
 
 export const options: ApplicationCommandOptionData[] = [
   {
@@ -60,9 +60,7 @@ function getParameters(
     if (parts.length < 2) {
       return {
         type: "error",
-        error: `Provide a game type and IP, e.g. \`${
-          context.client().config.prefix
-        }statuscheck quakelive 192.168.0.1:27960\``,
+        error: `Provide a game type and IP, e.g. \`/statuscheck game:quakelive ip:192.168.0.1:27960\``,
       };
     }
     return {
@@ -91,9 +89,7 @@ export async function call(context: CommandContext): Promise<void> {
 
   if (!isValidGame(parameters.game)) {
     await context.reply({
-      content: `\`${parameters.game}\` is not a valid game. Check \`${
-        context.client().config.prefix
-      }gamelist\`.`,
+      content: `\`${parameters.game}\` is not a valid game. Check \`/gamelist\`.`,
       ephemeral: true,
     });
     return;
