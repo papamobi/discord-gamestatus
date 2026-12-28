@@ -48,7 +48,7 @@ services:
       STATUS_NOTICE_UNTIL: "${STATUS_NOTICE_UNTIL:-}"
     env_file: .env
     restart: unless-stopped
-    command: [ "--debug", "--verbose" ]
+    command: [ "--support", "https://discord.gg/VMySf6wtaS", "--debug" ]
   scheduler:
     #image: "gamestatus/gamestatus-scheduler"
     build:
