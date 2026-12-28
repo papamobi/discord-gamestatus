@@ -48,15 +48,16 @@ export async function call(context: CommandContext): Promise<void> {
           description:
             "[Command reference](https://gamestatus.douile.com/docs/user) · [Fork on GitHub](https://github.com/papamobi/discord-gamestatus)\n" +
             Array.from(context.client().commands.entries())
-              .filter((cmd) =>
-                cmd[0] !== "help" && cmd[1].check ? cmd[1].check(context) : true
+              .filter(
+                (cmd) =>
+                  cmd[0] !== "help" &&
+                  !(cmd[1] as { disableSlash?: boolean }).disableSlash &&
+                  (cmd[1].check ? cmd[1].check(context) : true)
               )
-              .map((cmd) => `\`${context.client().config.prefix}${cmd[0]}\``)
+              .map((cmd) => `\`/${cmd[0]}\``)
               .join("\n"),
           footer: {
-            text: `Use "${
-              context.client().config.prefix
-            }help commandName" for detailed help`,
+            text: "Use /help command:<name> for detailed help",
           },
         }),
       ],
@@ -73,14 +74,13 @@ export async function call(context: CommandContext): Promise<void> {
           fields: Array.from(context.client().commands.entries())
             .filter(
               (cmd) =>
-                matchAny(
-                  `${context.client().config.prefix}${cmd[0]}`,
-                  search
-                ) && (cmd[1].check ? cmd[1].check(context) : true)
+                matchAny(`/${cmd[0]}`, search) &&
+                !(cmd[1] as { disableSlash?: boolean }).disableSlash &&
+                (cmd[1].check ? cmd[1].check(context) : true)
             )
             .map((cmd) => {
               return {
-                name: `${context.client().config.prefix}${cmd[0]}`,
+                name: `/${cmd[0]}`,
                 value:
                   typeof cmd[1].help === "string"
                     ? cmd[1].help

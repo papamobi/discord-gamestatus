@@ -468,6 +468,18 @@ export default class Update extends Serializable {
         .substring(0, 500);
       if (changeString.length > 0) messageData.content = changeString;
     }
+    // Temporary notice above the embed (STATUS_NOTICE, optional end date in
+    // STATUS_NOTICE_UNTIL, e.g. 2027-01-15). Only replaces the blank
+    // placeholder, never connect/disconnect messages, and edits don't ping.
+    const notice = (process.env.STATUS_NOTICE || "").trim();
+    const noticeUntil = Date.parse(process.env.STATUS_NOTICE_UNTIL || "");
+    if (
+      notice &&
+      messageData.content === "_ _" &&
+      (isNaN(noticeUntil) || Date.now() < noticeUntil)
+    ) {
+      messageData.content = `-# ${notice}`;
+    }
 
     const message = await this.getMessage(client);
     let needsNewMessage = true;
