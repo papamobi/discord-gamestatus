@@ -24,11 +24,12 @@ export const name = "statusexport";
 export const check = isAdmin;
 export const help = `Export status configuration as a script for recreation.
 Use cases:
-  - Export all statuses in current guild: \`!statusexport\`
-  - Export a specific status by ID: \`!statusexport 3\`
+- Export all statuses in current guild: \`/statusexport\`
+- Export a specific status by ID: \`/statusexport status-id:3\`
 
-Produces a script of !status + !statusmod commands using \`<new_id>\` as a
-placeholder for the new status's ID. Long exports are attached as a file.`;
+Produces a script of @GameStatus status + statusmod commands using
+\`<new_id>\` as a placeholder for the new status's ID. Send each line as its
+own message. Long exports are attached as a file.`;
 
 export const options: ApplicationCommandOptionData[] = [
   {
@@ -55,6 +56,9 @@ const EXPORT_KEYS: (keyof UpdateOptions)[] = [
   "dots",
   "connectUpdate",
   "disconnectUpdate",
+  "showPlayers",
+  "buttonLabel",
+  "buttonContent",
 ];
 
 interface ParsedOptions {
@@ -95,15 +99,16 @@ function formatValue(key: keyof UpdateOptions, value: unknown): string {
   }
 
   if (typeof value === "string") {
-    // Escape newlines and backslashes so the value stays on one line
-    return value.replace(/\\/g, "\\\\").replace(/\n/g, "\\n");
+    // Escape newlines so the value stays on one line (statusmod turns \n
+    // back into a line break)
+    return value.replace(/\n/g, "\\n");
   }
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
   }
   if (Array.isArray(value)) {
-    // dots is a string[] — join with commas per bot convention
-    return value.map(String).join(",");
+    // dots is a string[]; statusmod splits array values on spaces
+    return value.map(String).join(" ");
   }
   return JSON.stringify(value);
 }
@@ -123,7 +128,7 @@ function formatStatusRecipe(status: Update, prefix: string): string {
     if (Array.isArray(value) && value.length === 0) continue;
 
     const formatted = formatValue(key, value);
-    lines.push(`${prefix}statusmod set <new_id> ${key} ${formatted}`);
+    lines.push(`${prefix}statusmod <new_id> ${key} ${formatted}`);
   }
   return lines.join("\n");
 }
@@ -151,7 +156,9 @@ export async function call(context: CommandContext): Promise<void> {
     return;
   }
 
-  const prefix = context.client().config.prefix;
+  // Lines start with the bot's mention so they run as chat commands without
+  // the Message Content intent (Discord turns <@id> into a real mention).
+  const prefix = `<@${context.client().user?.id}> `;
 
   let toExport: Update[];
   if (parsed.index !== undefined) {
@@ -173,7 +180,7 @@ export async function call(context: CommandContext): Promise<void> {
     toExport = statuses;
   }
 
-  const header = `# Exported ${toExport.length} status(es) — ${new Date().toISOString()}\n# Replace <new_id> with the ID printed by !statusmod list after !status runs.\n`;
+  const header = `# Exported ${toExport.length} status(es) — ${new Date().toISOString()}\n# Send each line as its own message. Replace <new_id> with the status ID\n# from /statusmod list after the status line has run.\n`;
   const body = toExport
     .map((s: Update) => formatStatusRecipe(s, prefix))
     .join("\n\n");

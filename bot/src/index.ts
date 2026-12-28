@@ -95,8 +95,10 @@ const CLIENT_OPTIONS: Discord.ClientOptions = {
   intents:
     Discord.Intents.FLAGS.GUILDS |
     Discord.Intents.FLAGS.GUILD_MESSAGES |
-    Discord.Intents.FLAGS.DIRECT_MESSAGES |
-    Discord.Intents.FLAGS.GUILD_MEMBERS,
+    Discord.Intents.FLAGS.DIRECT_MESSAGES,
+  // No privileged intents (Server Members, Presence, Message Content).
+  // Commands are slash commands; chat commands only work by @mentioning the
+  // bot (Discord still delivers the text of messages that mention the app).
   invalidRequestWarningInterval: 1,
   restGlobalRateLimit: 50, // Don't exceed discord's current rate limit
   retryLimit: 5,
@@ -202,11 +204,21 @@ function startSchedulerConnection(client: Client, shouldFail = false) {
 async function onMessage(oMessage: Discord.Message) {
   const message: Message = oMessage as Message;
   if (message.author.bot) return;
-  if (!message.content.startsWith(message.client.config.prefix)) return;
 
-  const parts = message.content
-    .substring(message.client.config.prefix.length)
-    .split(" ");
+  // Accept "@GameStatus <command>" (works without the Message Content intent)
+  // and the legacy prefix (only works if that intent were enabled).
+  const prefix = message.client.config.prefix;
+  const mention = new RegExp(`^<@!?${message.client.user?.id}>\\s*`);
+  let body: string | null = null;
+  const mentionMatch = message.content.match(mention);
+  if (mentionMatch) {
+    body = message.content.substring(mentionMatch[0].length);
+  } else if (message.content.startsWith(prefix)) {
+    body = message.content.substring(prefix.length);
+  }
+  if (body === null || body.trim().length === 0) return;
+
+  const parts = body.trim().split(" ");
   if (parts.length === 0) return;
   const command = parts.splice(0, 1)[0].trim().toLowerCase();
 
@@ -452,7 +464,7 @@ export default async function start(config: StartupConfig): Promise<Client> {
         activities: [
           {
             type: "WATCHING",
-            name: `game servers 🎮|  /status or ${client.config.prefix}help`,
+            name: "game servers 🎮 | /status · /help",
           },
         ],
       });

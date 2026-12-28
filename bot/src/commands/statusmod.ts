@@ -65,10 +65,10 @@ function statusIdentity(status: Update) {
 export const name = "statusmod";
 export const check = isAdmin;
 export const help = `Modify status messages in the guild.\nUse cases:\n\
-  - List statuses in current guild \`!statusmod\`\n\
-  - Get status config \`!statusmod ID\` (e.g. \`!statusmod 0\`)\n\
-  - Reset config option \`!statusmod ID option\` (e.g. \`!statusmod 0 title)\`\n\
-  - Set config option \`statusmod ID option value\` (e.g. \`!statusmod 0 title Playing {map}\`)\n\
+- List statuses in current guild \`/statusmod list\`\n\
+- Get status config \`/statusmod get status-id:0\`\n\
+- Reset config option \`/statusmod reset status-id:0 setting:title\`\n\
+- Set config option \`/statusmod set status-id:0 setting:title value:Playing {map}\` (type \`\\n\` for a line break)\n\
   Options will automatically be converted to the same type as seen when getting status options, this means for numbers you can do things like \`0xffe\` or \`2e3\`\n\
   When changing the title or description of an embed you can include formattable options that will be replaced with a value e.g. \`{validplayers}\` will be replaced with the number of players displayed in the embed\n\
   Full list of formattables: ${FORMAT_PROPERTIES.map((p) => `\`{${p}}\``).join(
@@ -216,7 +216,7 @@ function parseOptionsFromMessage(context: MessageContext): Options {
   const key = args[1].trim();
   if (args.length === 2) return { mode: "reset", index, key };
 
-  const value = args.slice(2).join(" ");
+  const value = args.slice(2).join(" ").replace(/\\n/g, "\n");
   return { mode: "set", index, key, value };
 }
 
