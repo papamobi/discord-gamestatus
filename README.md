@@ -20,7 +20,9 @@ current status.
    docker-compose run --rm bot --register-commands
    ```
 
-4. Run `!status <game> <ip>` or `/status game:<game> ip:<ip>` in Discord to create a status message.
+4. Run `/status game:<game> ip:<ip>` in Discord to create a status message. `/help` lists all commands.
+
+Chat commands with the `!` prefix are retired: the bot uses no privileged intents, so it can't read ordinary messages. Commands still work as a chat message if you @mention the bot, e.g. `@GameStatus statusmod list`.
 
 For QL-specific features (enriched rosters), see the [`tr1ckhouse` branch](https://github.com/papamobi/discord-gamestatus/tree/tr1ckhouse).
 
@@ -39,7 +41,7 @@ differs from upstream in the following ways:
 - **Player list embed rewrite** in `UpdateEmbed.ts`: players sorted alphabetically, Q3 color codes stripped, dynamic name-length scaling by column count (30/24/22 chars for 1/2/3 columns), subtle "👥 Players" field-name header for consistent look on desktop and mobile.
 - **OpenArena protocol support**: decodes personal score from gamedig's
   packed `raw.frags` field and strips the name prefix
-- **`!statusmoveup` / `!statusmovedown`**: reorder statuses within a Discord channel. Adds a `position` column and reposts affected messages in order.
+- **`/statusmoveup` / `/statusmovedown`**: reorder statuses within a Discord channel. Adds a `position` column and reposts affected messages in order.
 - **`/statuscheck`**: one-shot server query, no status saved. Available to all users, ephemeral.
 - **`\n` escape support in `/statusmod set`**: type `\n` in slash-command values for line breaks (workaround for Discord's single-line option fields).
 - **Compact status style**: `showPlayers=false` hides the player list for high-density server-list channels.
@@ -53,6 +55,9 @@ differs from upstream in the following ways:
 - **Auto-cleanup of dead statuses**: any status offline continuously for 30 days is removed automatically (with a notification message posted in the channel first).
 - **Ephemeral info button**: attach an optional grey button under any status with configurable content shown ephemerally on click.
 - **Steam "Connect" button**: link button under statuses of Steam-connectable games (GoldSrc/Source titles and Quake Live) that opens `CONNECT_REDIRECT_URL` and launches Steam's connect dialog. Hidden while the server is offline.
+- **No privileged gateway intents**: the bot needs none of Server Members, Presence or Message Content. Commands are slash commands; `@GameStatus <command>` works as a chat fallback.
+- **Status notice line**: optional short announcement shown above every status embed until a set date (`STATUS_NOTICE`).
+- **`/statusexport` script** uses `@GameStatus` mention commands, so it can be pasted back line by line.
 
 ### Env vars added by this fork
 
@@ -78,9 +83,16 @@ differs from upstream in the following ways:
   emoji (Developer Portal → your app → Emojis) so it renders in every guild.
   Default: 🎮.
 
+- `STATUS_NOTICE` / `STATUS_NOTICE_UNTIL` — optional one-line notice shown
+  in small text above every status embed (e.g. to announce command changes),
+  until the given date (`YYYY-MM-DD`). Leave `STATUS_NOTICE_UNTIL` empty to show
+  it indefinitely. Only replaces the blank placeholder above the embed, never
+  player connect/disconnect messages.
+
 The `tr1ckhouse` branch adds a few more env vars for QL-specific features
 (`TR1CKHOUSE_ROSTER_API_URL`, `TR1CKHOUSE_ROSTER_API_KEY`,
-`TR1CKHOUSE_EMOJI_RED`, `TR1CKHOUSE_EMOJI_BLUE`, `TR1CKHOUSE_EMOJI_SPEC`) — see `.env.example`.
+`TR1CKHOUSE_EMOJI_RED`, `TR1CKHOUSE_EMOJI_BLUE`, `TR1CKHOUSE_EMOJI_SPEC`,
+`TR1CKHOUSE_EMOJI_NOFLAG`, `TR1CKHOUSE_MAPSHOT_URL`) — see `.env.example`.
 
 Upstream `master` is at https://github.com/discord-gamestatus/discord-gamestatus.
 
